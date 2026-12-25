@@ -16,11 +16,11 @@ const settings = {
   notice: 'Unofficial website preview — restaurant details and contact numbers need owner confirmation.'
 };
 const items = [
-  { id: 1, category: 'Pizza', name: 'Veg pizza', description: '', price: null, available: 1 },
-  { id: 2, category: 'Burgers', name: 'Burgers', description: 'Ask for today’s varieties.', price: null, available: 1 },
-  { id: 3, category: 'Momos', name: 'Momos', description: 'Ask for today’s fillings.', price: null, available: 1 },
-  { id: 4, category: 'Chicken', name: 'Chicken dishes', description: 'Ask for today’s options.', price: null, available: 1 },
-  { id: 5, category: 'Drinks', name: 'Coffee', description: '', price: null, available: 1 }
+  { id: 1, category: 'Pizza', name: 'Pizza selection', description: 'Ask about the veg pizza options and today’s toppings.', price: null, available: 1 },
+  { id: 2, category: 'Burgers', name: 'Burger selection', description: 'A quick, satisfying bite. Ask about available varieties.', price: null, available: 1 },
+  { id: 3, category: 'Momos', name: 'Veg momos', description: 'A customer-mentioned favourite. Ask about fillings and availability.', price: null, available: 1 },
+  { id: 4, category: 'Chicken', name: 'Chicken selection', description: 'Ask the restaurant which chicken dishes are available today.', price: null, available: 1 },
+  { id: 5, category: 'Drinks', name: 'Coffee & drinks', description: 'Coffee is mentioned in public listings. Ask about the current drinks menu.', price: null, available: 1 }
 ];
 const pages = [
   ['index.html', 'Home', '/', view.home(settings, items)],
@@ -38,6 +38,7 @@ for (const [file, title, path, body] of pages) {
   await writeFile(resolve(out, file), html, 'utf8');
 }
 await cp(resolve(root, 'styles.css'), resolve(out, 'styles.css'));
+await cp(resolve(root, 'menu.css'), resolve(out, 'menu.css'));
 await writeFile(resolve(out, '_headers'), `/*
   X-Content-Type-Options: nosniff
   Referrer-Policy: same-origin
