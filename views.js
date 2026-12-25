@@ -21,7 +21,7 @@ const categoryPhoto = (category = '') => {
 };
 
 export function layout({ title, path = '', body, s, preview, admin = false }) {
-  const nav = [['/', 'Home'], ['/menu', 'Menu'], ['/gallery', 'Gallery'], ['/visit', 'Find us']]
+  const nav = [['/', 'Home'], ['/menu', 'Menu'], ['/order', 'Order food'], ['/gallery', 'Gallery'], ['/visit', 'Find us']]
     .map(([h, t]) => `<a href="${h}"${h === path ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -34,7 +34,7 @@ ${preview || admin ? '<meta name="robots" content="noindex,nofollow">' : ''}
 <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/menu.css"></head><body class="${admin ? 'admin-page' : ''}">
 <a class="skip" href="#main">Skip to content</a>
 ${preview ? '<p class="preview"><span></span> Unofficial concept preview · details awaiting restaurant confirmation</p>' : ''}
-<header class="site-header"><a class="logo" href="/" aria-label="One Bite home"><span class="logo-mark">OB</span><span class="logo-type">ONE BITE<small>HUMNABAD · GOOD FOOD, GOOD MOOD</small></span></a><nav aria-label="Main">${nav}<a class="nav-cta" href="/book"><span>Plan a visit</span><b aria-hidden="true">↗</b></a></nav></header>
+<header class="site-header"><a class="logo" href="/" aria-label="One Bite home"><span class="logo-mark">OB</span><span class="logo-type">ONE BITE<small>HUMNABAD · GOOD FOOD, GOOD MOOD</small></span></a><nav aria-label="Main">${nav}<a class="nav-cta" href="/order"><span>Order now</span><b aria-hidden="true">↗</b></a></nav></header>
 ${s.notice ? `<p class="notice">${esc(s.notice)}</p>` : ''}
 <main id="main">${body}</main>
 <footer class="site-footer"><div class="footer-top"><a class="logo footer-logo" href="/"><span class="logo-mark">OB</span><span class="logo-type">ONE BITE<small>HUMNABAD · GOOD FOOD, GOOD MOOD</small></span></a><p>Come hungry.<br><em>Leave happy.</em></p><a class="footer-direction" href="${esc(maps(s.address))}" rel="noopener">Find us on the map <span>↗</span></a></div><div class="footer-bottom"><span>© One Bite · Humnabad, Karnataka</span><span>${esc(s.hours)}</span><a href="${tel(s.phone)}">Call to check today's menu</a></div></footer>
@@ -140,7 +140,7 @@ export const login = (error) => `<h1>Staff sign in</h1>${error ? `<p class="erro
 <form method="post" action="/admin/login" class="form"><label class="wide">Password<input type="password" name="password" required autocomplete="current-password"></label><button class="btn">Sign in</button></form>`;
 
 const hidden = (csrf) => `<input type="hidden" name="csrf" value="${csrf}">`;
-const adminNav = (csrf) => `<p class="actions"><a href="/admin">Bookings</a><a href="/admin/content">Content</a></p><form method="post" action="/admin/logout">${hidden(csrf)}<button class="btn ghost">Sign out</button></form>`;
+const adminNav = (csrf) => `<p class="actions"><a href="/admin">Bookings</a><a href="/admin/orders">Orders</a><a href="/admin/content">Content</a></p><form method="post" action="/admin/logout">${hidden(csrf)}<button class="btn ghost">Sign out</button></form>`;
 
 export const bookings = (rows, csrf, filter) => `<h1>Bookings</h1>${adminNav(csrf)}
 <p class="actions">${['upcoming', 'pending', 'all'].map((f) => `<a href="/admin?show=${f}"${f === filter ? ' aria-current="page"' : ''}>${f}</a>`).join('')}</p>
