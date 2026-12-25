@@ -48,7 +48,10 @@ ${s.notice ? `<p class="notice">${esc(s.notice)}</p>` : ''}
  if (hero) {
    let slides = [];
    try { slides = JSON.parse(hero.dataset.heroSlides || '[]').filter(src => typeof src === 'string' && (src.startsWith('https://') || src.startsWith('/photos/'))); } catch {}
-   if (slides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+   const startCarousel = () => {
+     if (!slides.length) return;
+     hero.style.backgroundImage = 'url("' + slides[0] + '")';
+     if (slides.length < 2 || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
      let index = 0;
      window.setInterval(() => {
        hero.classList.add('hero-image-changing');
@@ -58,7 +61,11 @@ ${s.notice ? `<p class="notice">${esc(s.notice)}</p>` : ''}
          hero.classList.remove('hero-image-changing');
        }, 280);
      }, 5000);
-   }
+   };
+   fetch('/api/hero', { headers: { accept: 'application/json' } })
+     .then(response => response.ok ? response.json() : null)
+     .then(data => { if (data && Array.isArray(data.slides) && data.slides.length) slides = data.slides; startCarousel(); })
+     .catch(startCarousel);
  }
 
  const filters = document.querySelectorAll('[data-menu-filter]');
