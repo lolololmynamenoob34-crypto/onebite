@@ -213,9 +213,11 @@ export function createApp({ dbPath = 'data/onebite.db', adminPassword = '', prev
         else {
           const category = clean(f.category).slice(0, 40), name = clean(f.name).slice(0, 80), price = clean(f.price);
           if (!category || !name || (price && !(/^\d+$/.test(price) && +price <= 100000))) return contentPage(res, s, 'Check the category, name and price.');
-          const row = [category, name, clean(f.description).slice(0, 200), price ? +price : null, f.available ? 1 : 0];
-          if (f.id) db.prepare('UPDATE menu_items SET category=?,name=?,description=?,price=?,available=? WHERE id=?').run(...row, +f.id);
-          else db.prepare('INSERT INTO menu_items (category,name,description,price,available) VALUES (?,?,?,?,?)').run(...row);
+          const imageUrl = clean(f.image_url).slice(0, 500);
+          if (imageUrl && !/^(https:\/\/\S+|\/photos\/[\w-]+\.(jpg|jpeg|png|webp))$/.test(imageUrl)) return contentPage(res, s, 'Dish image must be an HTTPS URL or a local /photos/ image path.');
+          const row = [category, name, clean(f.description).slice(0, 200), price ? +price : null, f.available ? 1 : 0, imageUrl];
+          if (f.id) db.prepare('UPDATE menu_items SET category=?,name=?,description=?,price=?,available=?,image_url=? WHERE id=?').run(...row, +f.id);
+          else db.prepare('INSERT INTO menu_items (category,name,description,price,available,image_url) VALUES (?,?,?,?,?,?)').run(...row);
         }
         return redirect(res, '/admin/content');
       }
