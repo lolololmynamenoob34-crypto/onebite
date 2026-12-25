@@ -43,7 +43,6 @@ await writeFile(resolve(out, '_headers'), `/*
   Referrer-Policy: same-origin
   X-Frame-Options: DENY
   Permissions-Policy: camera=(), microphone=(), geolocation=()
-/*
   Cache-Control: public, max-age=300
 /styles.css
   Cache-Control: public, max-age=3600
