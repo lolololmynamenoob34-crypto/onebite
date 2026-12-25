@@ -77,7 +77,7 @@ export function menuList(items) {
     const image = categoryPhoto(cat);
     const desc = i.description || 'Ask our team about today’s selection.';
     return `<article class="dish-card reveal" data-menu-card data-category="${esc(cat)}" style="--delay:${n * 65}ms"><div class="dish-image"><img src="${image}" alt="${esc(cat)} food inspiration" loading="lazy"><span class="dish-number">0${n + 1}</span><span class="dish-photo-label">ONE BITE / ${esc(cat).toUpperCase()}</span></div><div class="dish-copy"><div class="dish-title-row"><h3>${esc(i.name)}</h3>${price(i.price)}</div><p>${esc(desc)}</p><div class="dish-card-foot"><span>MADE FOR THE CRAVING</span><a href="/visit" aria-label="Ask about ${esc(i.name)}">ASK US <b>↗</b></a></div></div></article>`;
-  }).join('')}</div></section>').join('');
+  }).join('')}</div></section>`).join('');
 }
 
 export const home = (s, items) => `
