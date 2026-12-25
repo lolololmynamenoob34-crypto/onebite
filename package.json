@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
     "build:preview": "node scripts/build-preview.js",
-    "check": "node --check server.js && node --check db.js && node --check views.js && node --check order-views.js && node --check scripts/build-preview.js",
+    "check": "node --check server.js && node --check db.js && node --check views.js && node --check order-views.js && node --check scripts/build-preview.js && node --check \"functions/admin/[[path]].js\" && node --check functions/api/hero.js",
     "test": "node --test"
   }
 }
