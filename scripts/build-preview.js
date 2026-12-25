@@ -14,7 +14,7 @@ const settings = {
   phone_alt: '084970 22031',
   hours: '11:00 AM to 10:00 PM, every day',
   instagram: 'https://www.instagram.com/onebitehumnabad/',
-  notice: 'Unofficial website preview — restaurant details and contact numbers need owner confirmation.'
+  notice: ''
 };
 const items = [
   { id: 1, category: 'Pizza', name: 'Pizza selection', description: 'Ask about the veg pizza options and today’s toppings.', price: null, available: 1 },
