@@ -73,7 +73,7 @@ const price = (p) => (p == null ? '<span class="price unknown">Ask for price</sp
 const displayPrice = (i) => i.price_label ? `<span class="price">${esc(i.price_label)}</span>` : price(i.price);
 
 export function menuList(items) {
-  if (!items.length) return '<div class="menu-empty"><span>✳</span><h2>Menu coming soon.</h2><p>Call the restaurant to confirm today's selection.</p></div>';
+  if (!items.length) return '<div class="menu-empty"><span>✳</span><h2>Menu coming soon.</h2><p>Call the restaurant to confirm today’s selection.</p></div>';
   const groups = Map.groupBy(items, (i) => i.category);
   return [...groups].map(([cat, list], index) => `<section class="menu-group reveal" data-menu-group="${esc(cat)}" style="--delay:${index * 35}ms"><div class="menu-group-head"><span class="section-index">${String(index + 1).padStart(2,'0')}</span><h2>${esc(cat)}</h2><span class="menu-rule"></span><span class="menu-count">${list.length.toString().padStart(2,'0')} ${list.length === 1 ? 'item' : 'items'}</span></div><div class="dish-grid menu-list-grid">${list.map((i, n) => `<article class="dish-card menu-item-row reveal" data-menu-card data-category="${esc(cat)}" style="--delay:${n * 20}ms"><div class="dish-copy"><div class="dish-title-row"><h3>${esc(i.name)}</h3>${displayPrice(i)}</div>${i.description ? `<p>${esc(i.description)}</p>` : ''}<div class="dish-card-foot"><span>ONEBITE · HUMNABAD</span><a href="/order" aria-label="Order ${esc(i.name)}">ORDER <b>↗</b></a></div></div></article>`).join('')}</div></section>`).join('');
 }
