@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createApp } from '../server.js';
+import { createApp } from './server.js';
 
 const dir = mkdtempSync(join(tmpdir(), 'ob-'));
 const password = 'test-only-password';
