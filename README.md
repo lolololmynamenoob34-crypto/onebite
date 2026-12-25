@@ -1,35 +1,63 @@
 # One Bite Humnabad
 
-Website, table requests and staff dashboard. Node 22.13+, no npm packages.
+Website concept and booking-request backend for One Bite Humnabad.
 
-## Run
-    cp .env.example .env      # set ADMIN_PASSWORD (12+ characters)
-    npm start                 # http://localhost:3000 , staff: /admin
-    npm test
+## Preview on Cloudflare Pages (static)
 
-## Database
-SQLite at `data/onebite.db`, created from `migrations/001_init.sql` on first start.
-Add schema changes as `migrations/002_*.sql`. Back up with `sqlite3 data/onebite.db ".backup backup.db"`.
+This repository now includes a static preview build so you can see the website on Cloudflare Pages without setting up a server or database.
 
-## Photos
-Put owner-approved images in `public/photos/`, then add `/photos/name.jpg` in Admin, Content.
+- **Build command:** `npm run build:preview`
+- **Build output directory:** `dist`
+- **Root directory:** `/`
+- **Build system:** install dependencies is not required; the project uses Node.js built-ins.
+- **Node version:** 22.13 or newer.
 
-## Deploy (only when you decide to)
-Needs an always-on Node host with a persistent disk (for example a small VPS or a paid disk plan).
-Serverless or ephemeral hosts will lose bookings. Serve over HTTPS, set `SECURE_COOKIES=1`,
-`TRUST_PROXY=1` behind a proxy, and `DB_PATH` on the persistent disk. Start with `npm start`.
+In Cloudflare Pages, connect this repository and use the settings above. The build creates the home, menu, gallery, visit and table-request preview pages. All pages display an unofficial-preview notice and are marked noindex.
 
-## Confirm with the owner before launch
-| Fact | Current value | Source |
+**Important:** This is a static visual preview. The table-request page does not submit bookings, and the staff dashboard is not available on the static preview. Do not describe bookings as live or accept customer information through this preview.
+
+## Local checks
+
+```sh
+npm run build:preview
+npm run check
+npm test
+```
+
+Open `dist/index.html` for a quick visual check, or serve the `dist` directory with any static file server to test navigation.
+
+## Existing Node.js booking backend
+
+The original server uses Node.js `node:http` and the built-in SQLite module. To run it locally, use Node 22.13 or newer:
+
+```sh
+cp .env.example .env
+# Set ADMIN_PASSWORD to a unique password of at least 12 characters.
+npm start
+``
+
+Then visit `http://localhost:3000`; the staff login is at `/admin`. The database is created at `data/onebite.db` from `migrations/001_init.sql`.
+
+**Do not deploy the existing Node/SQLite server as if it were a Cloudflare Pages application.** Cloudflare Pages static hosting does not run this Node HTTP server or provide a persistent local SQLite file. To make real bookings and staff management work on Cloudflare, the backend must be adapted to Pages Functions/Workers and Cloudflare D1, with migrations and secure environment bindings. That backend migration is not included in this preview build.
+
+## Business information to confirm
+
+Public listings conflict on the phone number, so neither should be treated as owner-confirmed. Confirm all details with the restaurant before launch.
+
+| Detail | Current draft | Status |
 |---|---|---|
-| Address | Gada Complex, opp. IB, Humnabad | Snapchat place page, Restaurant Guru |
-| Phone | 097411 68873 (Snapchat) vs 084970 22031 (Restaurant Guru) | conflicting |
-| Hours | 11 AM to 10 PM daily | same two listings |
-| Menu | dish types only, no prices | listing and reviews on Restaurant Guru |
-| Instagram | @onebitehumnabad | search result; page not read (blocks automated access) |
-| Website | none found | |
-| Photos | placeholders | none with permission |
+| Address | Gada Complex, opposite IB, Humnabad, Karnataka, India | Public listing; confirm with owner |
+| Phone | 097411 68873 and 084970 22031 | Conflicting listings; confirm correct number |
+| Hours | 11:00 AM–10:00 PM daily | Public listings; confirm with owner |
+| Menu and prices | A few dish types; prices omitted | Incomplete; confirm actual menu |
+| Instagram | @onebitehumnabad | Public search result; confirm account |
+| Photos | Placeholder gallery | Replace only with owner-approved photos |
 
-Also confirm booking slots (11:00 to 21:30), 20-guest limit and table capacity (not enforced),
-then set `PREVIEW_MODE=0`. No SMS/email alerts: staff check the dashboard.
-Decide how long to keep customer names and numbers.
+Booking hours, table capacity, availability, customer-data retention, and any confirmation/notification process must be agreed with the owner before enabling real booking requests.
+
+## Security and launch notes
+
+- Set `PREVIEW_MODE=0` only after the owner approves the public content and the production platform is correctly configured.
+- Use HTTPS and secure cookies on the Node deployment.
+- Keep `.env`, database files, customer booking data, and secrets out of Git.
+- No paid services, publication, or restaurant outreach are authorized by this repository change.
