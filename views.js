@@ -38,7 +38,7 @@ ${preview || admin ? '<meta name="robots" content="noindex,nofollow">' : ''}
 <header class="site-header"><a class="logo" href="/" aria-label="One Bite home"><span class="logo-mark">OB</span><span class="logo-type">ONE BITE<small>HUMNABAD · GOOD FOOD, GOOD MOOD</small></span></a><nav aria-label="Main">${nav}<a class="nav-cta" href="/order"><span>Order now</span><b aria-hidden="true">↗</b></a></nav></header>
 ${s.notice ? `<p class="notice">${esc(s.notice)}</p>` : ''}
 <main id="main">${body}</main>
-<footer class="site-footer"><div class="footer-top"><a class="logo footer-logo" href="/"><span class="logo-mark">OB</span><span class="logo-type">ONE BITE<small>HUMNABAD · GOOD FOOD, GOOD MOOD</small></span></a><p>Come hungry.<br><em>Leave happy.</em></p><a class="footer-direction" href="${esc(maps(s.address))}" rel="noopener">Find us on the map <span>↗</span></a></div><div class="footer-bottom"><span>© One Bite · Humnabad, Karnataka</span><span>${esc(s.hours)}</span><a href="${tel(s.phone)}">Call to check today's menu</a></div></footer>
+<footer class="site-footer"><div class="footer-top"><a class="logo footer-logo" href="/"><span class="logo-mark">OB</span><span class="logo-type">ONE BITE<small>HUMNABAD · GOOD FOOD, GOOD MOOD</small></span></a><p>Come hungry.<br><em>Leave happy.</em></p><a class="footer-direction" href="${esc(maps(s.address))}" rel="noopener">Find us on the map <span>↗</span></a></div><div class="footer-bottom"><span>© One Bite · Humnabad, Karnataka</span><span>${esc(s.hours)}</span><a href="${tel(s.phone)}">Call to check today's menu</a></div><a href="mailto:info@onebite.co.in">Franchise enquiries: info@onebite.co.in</a></footer>
 <script>
 (() => {
 
@@ -70,6 +70,7 @@ ${s.notice ? `<p class="notice">${esc(s.notice)}</p>` : ''}
 }
 
 const price = (p) => (p == null ? '<span class="price unknown">Ask for price</span>' : `<span class="price">₹${p}</span>`);
+const displayPrice = (i) => i.price_label ? `<span class="price">${esc(i.price_label)}</span>` : price(i.price);
 
 export function menuList(items) {
   if (!items.length) return '<div class="menu-empty"><span>✳</span><h2>Something good is cooking.</h2><p>Our menu is being updated. Call the restaurant to ask what is available today.</p></div>';
@@ -77,7 +78,7 @@ export function menuList(items) {
   return [...groups].map(([cat, list], index) => `<section class="menu-group reveal" data-menu-group="${esc(cat)}" style="--delay:${index * 70}ms"><div class="menu-group-head"><span class="section-index">0${index + 1}</span><h2>${esc(cat)}</h2><span class="menu-rule"></span><span class="menu-count">${list.length.toString().padStart(2,'0')} ${list.length === 1 ? 'item' : 'items'}</span></div><div class="dish-grid">${list.map((i, n) => {
     const image = i.image_url === 'NONE' ? 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=' : (i.image_url || categoryPhoto(cat));
     const desc = i.description || 'Ask our team about today’s selection.';
-    return `<article class="dish-card reveal" data-menu-card data-category="${esc(cat)}" style="--delay:${n * 65}ms"><div class="dish-image"><img src="${image}" alt="${esc(cat)} food inspiration" loading="lazy"><span class="dish-number">0${n + 1}</span><span class="dish-photo-label">ONE BITE / ${esc(cat).toUpperCase()}</span></div><div class="dish-copy"><div class="dish-title-row"><h3>${esc(i.name)}</h3>${price(i.price)}</div><p>${esc(desc)}</p><div class="dish-card-foot"><span>MADE FOR THE CRAVING</span><a href="/order" aria-label="Order ${esc(i.name)}">ORDER <b>↗</b></a></div></div></article>`;
+    return `<article class="dish-card reveal" data-menu-card data-category="${esc(cat)}" style="--delay:${n * 65}ms"><div class="dish-image"><img src="${image}" alt="${esc(cat)} food inspiration" loading="lazy"><span class="dish-number">0${n + 1}</span><span class="dish-photo-label">ONE BITE / ${esc(cat).toUpperCase()}</span></div><div class="dish-copy"><div class="dish-title-row"><h3>${esc(i.name)}</h3>${displayPrice(i)}</div><p>${esc(desc)}</p><div class="dish-card-foot"><span>MADE FOR THE CRAVING</span><a href="/order" aria-label="Order ${esc(i.name)}">ORDER <b>↗</b></a></div></div></article>`;
   }).join('')}</div></section>`).join('');
 }
 
@@ -170,7 +171,8 @@ ${rows.length ? rows.map((b) => `<article class="row"><h2>${esc(b.date)} ${esc(b
 const itemForm = (i, csrf) => `<form method="post" action="/admin/menu" class="form row">${hidden(csrf)}<input type="hidden" name="id" value="${i.id ?? ''}">
 <label>Category<input name="category" required maxlength="40" value="${esc(i.category)}"></label>
 <label>Name<input name="name" required maxlength="80" value="${esc(i.name)}"></label>
-<label>Price ₹ (blank if unknown)<input name="price" type="number" min="0" max="100000" value="${i.price ?? ''}"></label>
+<label>Price ₹ (blank if using price label)<input name="price" type="number" min="0" max="100000" value="${i.price ?? ''}"></label>
+<label class="wide">Price label (e.g. S ₹85 / L ₹150, MRP, or Price to confirm)<input name="price_label" maxlength="120" value="${esc(i.price_label || '')}"></label>
 <label>Description<input name="description" maxlength="200" value="${esc(i.description)}"></label><label class="wide">Dish image URL<input name="image_url" maxlength="500" value="${esc(i.image_url || '')}" placeholder="https:// or /photos/name.jpg; NONE hides image"></label>
 <label class="check"><input type="checkbox" name="available"${i.available === 0 ? '' : ' checked'}> Show on site</label>
 <p class="actions"><button class="btn small">${i.id ? 'Save' : 'Add dish'}</button>${i.id ? '<button class="btn small ghost" name="delete" value="1" formnovalidate>Delete</button>' : ''}</p></form>`;
