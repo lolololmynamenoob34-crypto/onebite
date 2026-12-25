@@ -115,7 +115,7 @@ export const menu = (items, s = {}) => {
     <span class="menu-big-number" aria-hidden="true">01</span>
   </section>
   <section class="menu-intro-bar"><span class="menu-intro-mark">OB.</span><p>Pick your mood.<br><em>We’ll handle the cravings.</em></p><span class="menu-intro-note">SCROLL FOR THE GOOD STUFF ↓</span></section>
-  <section class="menu-workspace"><div class="menu-toolbar"><div><p class="eyebrow dark-eyebrow">BROWSE THE MENU</p><h2>What sounds <em>good?</em></h2></div><p class="menu-toolbar-note">Menu and prices can change. Call to confirm today’s availability.</p></div>
+  <section class="menu-workspace"><div class="menu-toolbar"><div><p class="eyebrow dark-eyebrow">BROWSE THE MENU</p><h2>What sounds <em>good?</em></h2></div><p class="menu-toolbar-note">Explore drinks, desserts, snacks, pizzas, burgers, and more.</p></div>
     <div class="menu-filters" role="group" aria-label="Filter menu by category">${categories.map((cat, i) => `<button type="button" class="menu-filter${i === 0 ? ' is-active' : ''}" data-menu-filter="${esc(cat)}" aria-pressed="${i === 0 ? 'true' : 'false'}"><span>${i === 0 ? '✳' : '↗'}</span>${esc(cat)}</button>`).join('')}</div>
     <div class="menu-results-count" aria-live="polite"><span>THE MENU</span><span data-menu-count>${items.length.toString().padStart(2,'0')} PICKS TO EXPLORE</span></div>
     <div class="menu-page-content">${menuList(items)}</div>
