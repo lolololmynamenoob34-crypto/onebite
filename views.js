@@ -1,5 +1,5 @@
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const tel = (p) => 'tel:+91' + String(p ?? '').replace(/\D/g, '').replace(/^0/, '');
+const tel = (p) => { const d = String(p ?? '').replace(/\D/g, '').replace(/^0/, ''); return 'tel:+91' + (d.length === 12 && d.startsWith('91') ? d.slice(2) : d); };
 const maps = (a) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('One Bite ' + a);
 const imageFor = (s, key, fallback) => s && s[key] === 'NONE' ? 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=' : (s && s[key] ? s[key] : fallback);
 const photo = {
