@@ -44,6 +44,23 @@ ${s.notice ? `<p class="notice">${esc(s.notice)}</p>` : ''}
 <script>
 (() => {
 
+ const hero = document.querySelector('[data-hero-carousel]');
+ if (hero) {
+   let slides = [];
+   try { slides = JSON.parse(hero.dataset.heroSlides || '[]').filter(src => typeof src === 'string' && /^(https:\\/\\/\\/|\\/photos\\/)[^\\s]+/.test(src)); } catch {}
+   if (slides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+     let index = 0;
+     window.setInterval(() => {
+       hero.classList.add('hero-image-changing');
+       window.setTimeout(() => {
+         index = (index + 1) % slides.length;
+         hero.style.backgroundImage = 'url("' + slides[index].replace(/["\\\\]/g, '') + '")';
+         hero.classList.remove('hero-image-changing');
+       }, 280);
+     }, 5000);
+   }
+ }
+
  const filters = document.querySelectorAll('[data-menu-filter]');
  if (filters.length) {
    const groups = [...document.querySelectorAll('[data-menu-group]')];
@@ -82,7 +99,7 @@ export function menuList(items) {
 
 export const home = (s, items) => `
 <section class="hero">
-  <div class="hero-image" role="img" aria-label="Restaurant atmosphere" style="background-image:url('${imageFor(s, 'image_home_hero', photo.hero)}')"></div><div class="hero-shade"></div>
+  <div class="hero-image" role="img" aria-label="OneBite restaurant banner" data-hero-carousel data-hero-slides="${esc(JSON.stringify(Array.from({length:10}, (_,i) => s['hero_slide_' + (i + 1)]).filter(v => v && v !== 'NONE').slice(0,10).length ? Array.from({length:10}, (_,i) => s['hero_slide_' + (i + 1)]).filter(v => v && v !== 'NONE').slice(0,10) : [imageFor(s, 'image_home_hero', photo.hero)]))}" style="background-image:url('${imageFor(s, 'image_home_hero', photo.hero)}')"></div><div class="hero-shade"></div>
   <div class="hero-content"><p class="eyebrow"><span class="eyebrow-dot"></span> A little flavour, a lot of love · Humnabad</p><h1>Big cravings.<br><em>One Bite</em> at a time.</h1><p class="hero-description">Pizza nights, burger cravings, momos with friends. Your next comfort-food stop is right here.</p><div class="hero-actions"><a class="button button-primary" href="/menu">Explore the menu <span>↗</span></a><a class="button button-outline" href="/visit">Come find us</a></div><div class="hero-meta"><span><b>01</b> GOOD FOOD</span><i></i><span><b>02</b> GOOD MOOD</span><i></i><span><b>03</b> YOUR PEOPLE</span></div></div>
   <div class="hero-side-note">MADE FOR THE MOMENT <span>✳</span></div><div class="hero-scroll">SCROLL TO DISCOVER <span>↓</span></div>
 </section>
@@ -185,7 +202,7 @@ const itemForm = (i, csrf) => `<form method="post" action="/admin/menu" class="f
 
 export const content = ({ s, items, photos, csrf, error }) => `<h1>Content</h1>${adminNav(csrf)}${error ? `<p class="errors" role="alert">${esc(error)}</p>` : ''}
 <h2>Restaurant details</h2><form method="post" action="/admin/settings" class="form">${hidden(csrf)}
-${[['address', 'Address'], ['phone', 'Phone'], ['phone_alt', 'Second phone'], ['hours', 'Hours text (booking slots stay 11:00 to 21:30)'], ['instagram', 'Instagram URL (https)'], ['notice', 'Notice banner'], ['image_home_hero', 'Homepage hero image URL'], ['image_home_pizza', 'Homepage pizza frame URL'], ['image_home_burger', 'Homepage burger frame URL'], ['image_home_momos', 'Homepage momos frame URL'], ['image_home_fries', 'Homepage lower food frame URL'], ['image_menu_hero', 'Menu hero image URL'], ['image_menu_bottom', 'Menu bottom image URL'], ['image_order_hero', 'Order page hero image URL'], ['image_gallery_food', 'Gallery food frame URL'], ['image_gallery_dish', 'Gallery dish frame URL'], ['image_gallery_interior', 'Gallery interior frame URL']]
+${[['address', 'Address'], ['phone', 'Phone'], ['phone_alt', 'Second phone'], ['hours', 'Hours text (booking slots stay 11:00 to 21:30)'], ['instagram', 'Instagram URL (https)'], ['notice', 'Notice banner'], ...Array.from({length:10}, (_,i) => ['hero_slide_' + (i + 1), 'Homepage banner slide ' + (i + 1) + ' image URL (leave blank to skip)']), ['image_home_hero', 'Homepage fallback hero image URL'], ['image_home_pizza', 'Homepage pizza frame URL'], ['image_home_burger', 'Homepage burger frame URL'], ['image_home_momos', 'Homepage momos frame URL'], ['image_home_fries', 'Homepage lower food frame URL'], ['image_menu_hero', 'Menu hero image URL'], ['image_menu_bottom', 'Menu bottom image URL'], ['image_order_hero', 'Order page hero image URL'], ['image_gallery_food', 'Gallery food frame URL'], ['image_gallery_dish', 'Gallery dish frame URL'], ['image_gallery_interior', 'Gallery interior frame URL']]
   .map(([k, l]) => `<label class="wide">${l}<input name="${k}" maxlength="200" value="${esc(s[k])}"></label>`).join('')}<button class="btn">Save details</button></form>
 <h2>Menu</h2>${items.map((i) => itemForm(i, csrf)).join('')}<h3>New dish</h3>${itemForm({}, csrf)}
 <h2>Gallery</h2><p>Use only photos you have permission to publish.</p>
