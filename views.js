@@ -124,7 +124,7 @@ export const menu = (items) => {
     <div class="menu-results-count" aria-live="polite"><span>THE MENU</span><span data-menu-count>${items.length.toString().padStart(2,'0')} PICKS TO EXPLORE</span></div>
     <div class="menu-page-content">${menuList(items)}</div>
   </section>
-  <section class="menu-bottom-cta"><div class="menu-bottom-art"><img src="${photo.fries}" alt="Golden fries, illustrative food photography"><span>ONE MORE<br><em>BITE?</em></span></div><div class="menu-bottom-copy"><p class="eyebrow">CAN’T PICK A FAVOURITE?</p><h2>Let’s make<br>it <em>a good one.</em></h2><p>Ask the team what’s available today, then swing by for a bite.</p><a class="button button-primary" href="/visit">Find One Bite <span>↗</span></a></div></section>
+  <section class="menu-bottom-cta"><div class="menu-bottom-art"><img src="${photo.fries}" alt="Golden fries, illustrative food photography"><span>ONE MORE<br><em>BITE?</em></span></div><div class="menu-bottom-copy"><p class="eyebrow">CAN’T PICK A FAVOURITE?</p><h2>Let’s make<br>it <em>a good one.</em></h2><p>Ask the team what’s available today, then swing by for a bite.</p><a class="button button-primary" href="/order">Order food <span>↗</span></a></div></section>
   <p class="menu-disclaimer"><span>✳</span> Menu photography is illustrative. Items, descriptions, prices and availability must be confirmed with the restaurant before this concept goes live.</p>`;
 };
 
