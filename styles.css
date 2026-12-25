@@ -157,3 +157,22 @@ input:focus,select:focus,textarea:focus{border-color:#f04422;box-shadow:0 0 0 4p
 .source-menu-grid span{padding:2px 6px 5px;font-size:.75rem;font-weight:900;color:#a83119}
 @media(max-width:760px){.source-menu-grid{grid-template-columns:1fr 1fr}.source-menu-grid img{height:260px}}
 @media(max-width:480px){.source-menu-grid{grid-template-columns:1fr}.source-menu-grid img{height:320px}}
+
+
+/* Subtle firefly ambience across the site */
+body{position:relative}
+body:after{content:"";position:fixed;inset:0;z-index:50;pointer-events:none;opacity:.26;mix-blend-mode:screen;background-image:radial-gradient(circle at 8% 22%,#ffe88b 0 1px,transparent 2px),radial-gradient(circle at 22% 78%,#fff1a8 0 1px,transparent 2px),radial-gradient(circle at 43% 37%,#e5f5a1 0 1px,transparent 2px),radial-gradient(circle at 66% 17%,#ffe88b 0 1.5px,transparent 2.5px),radial-gradient(circle at 78% 66%,#fff1a8 0 1px,transparent 2px),radial-gradient(circle at 91% 42%,#e5f5a1 0 1px,transparent 2px);background-size:360px 300px;animation:fireflyDrift 24s ease-in-out infinite alternate}
+@keyframes fireflyDrift{0%{background-position:0 0;opacity:.13}45%{opacity:.3}100%{background-position:90px -65px;opacity:.19}}
+.menu-list-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px}
+.menu-item-row{border-radius:0!important;background:transparent!important;box-shadow:none!important;border-bottom:1px solid #e6d4b8;animation:none!important;transform:none!important}
+.menu-item-row:hover{box-shadow:none!important;transform:none!important}
+.menu-item-row .dish-copy{padding:18px 3px 14px}
+.menu-item-row .dish-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.menu-item-row .dish-title-row h3{font-size:1.1rem;line-height:1.3;margin:0}
+.menu-item-row .price{flex-shrink:0;max-width:58%;text-align:right;white-space:normal;font-size:.85rem;line-height:1.45;color:#b6341b}
+.menu-item-row .dish-copy>p{min-height:0;margin:8px 0;color:#6f594b;font-size:.76rem}
+.menu-item-row .dish-card-foot{margin-top:10px;padding-top:8px;border-top:0}
+.menu-item-row .dish-card-foot>span{font-size:.48rem}
+.menu-item-row .dish-card-foot>a b{width:23px;height:23px}
+@media(max-width:620px){.menu-list-grid{grid-template-columns:1fr;gap:0}.menu-item-row .dish-copy{padding:15px 2px 12px}.menu-item-row .dish-title-row h3{font-size:1.05rem}.menu-item-row .price{max-width:54%;font-size:.78rem}}
+@media(prefers-reduced-motion:reduce){body:after{animation:none}}
