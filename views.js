@@ -1,55 +1,91 @@
 export const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
-const tel = (p) => 'tel:+91' + p.replace(/\D/g, '').replace(/^0/, '');
+const tel = (p) => 'tel:+91' + String(p ?? '').replace(/\D/g, '').replace(/^0/, '');
 const maps = (a) => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('One Bite ' + a);
+const photo = {
+  hero: 'https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=2000&q=85',
+  pizza: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=1000&q=82',
+  burger: 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1000&q=82',
+  momos: 'https://images.unsplash.com/photo-1563245372-f21724e3856d?auto=format&fit=crop&w=1000&q=82',
+  chicken: 'https://images.unsplash.com/photo-1626082927389-6cd097cdc6ec?auto=format&fit=crop&w=1000&q=82',
+  drinks: 'https://images.unsplash.com/photo-1517701604599-bb29b565090c?auto=format&fit=crop&w=1000&q=82',
+  fries: 'https://images.unsplash.com/photo-1573080496219-bb080dd4f877?auto=format&fit=crop&w=1000&q=82'
+};
+const categoryPhoto = (category = '') => {
+  const c = category.toLowerCase();
+  if (c.includes('pizza')) return photo.pizza;
+  if (c.includes('burger')) return photo.burger;
+  if (c.includes('momo') || c.includes('dumpling')) return photo.momos;
+  if (c.includes('chicken')) return photo.chicken;
+  if (c.includes('drink') || c.includes('coffee')) return photo.drinks;
+  return photo.fries;
+};
 
 export function layout({ title, path = '', body, s, preview, admin = false }) {
-  const nav = [['/', 'Home'], ['/menu', 'Menu'], ['/gallery', 'Gallery'], ['/visit', 'Visit']]
+  const nav = [['/', 'Home'], ['/menu', 'Menu'], ['/gallery', 'Gallery'], ['/visit', 'Find us']]
     .map(([h, t]) => `<a href="${h}"${h === path ? ' aria-current="page"' : ''}>${t}</a>`).join('');
   return `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)} | One Bite Humnabad</title>
-<meta name="description" content="One Bite, Humnabad: menu, directions and table requests.">
+<meta name="description" content="One Bite Humnabad — pizza, burgers, momos and good food. Explore the menu and find us.">
+<meta name="theme-color" content="#171b14">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 ${preview || admin ? '<meta name="robots" content="noindex,nofollow">' : ''}
-<link rel="stylesheet" href="/styles.css"></head><body>
+<link rel="stylesheet" href="/styles.css"></head><body class="${admin ? 'admin-page' : ''}">
 <a class="skip" href="#main">Skip to content</a>
-${preview ? '<p class="preview">Unofficial preview. Details are not yet confirmed by the restaurant.</p>' : ''}
-<header><a class="logo" href="/">One<span>Bite</span></a><nav aria-label="Main">${nav}<a class="btn" href="/book">Book a table</a></nav></header>
+${preview ? '<p class="preview"><span></span> Unofficial concept preview · details awaiting restaurant confirmation</p>' : ''}
+<header class="site-header"><a class="logo" href="/" aria-label="One Bite home"><span class="logo-mark">OB</span><span class="logo-type">ONE BITE<small>HUMNABAD · GOOD FOOD, GOOD MOOD</small></span></a><nav aria-label="Main">${nav}<a class="nav-cta" href="/book"><span>Plan a visit</span><b aria-hidden="true">↗</b></a></nav></header>
 ${s.notice ? `<p class="notice">${esc(s.notice)}</p>` : ''}
 <main id="main">${body}</main>
-<footer><p><strong>One Bite</strong>, ${esc(s.address)}</p><p>${esc(s.hours)}</p><p><a href="${tel(s.phone)}">${esc(s.phone)}</a></p></footer>
-</body></html>`;
+<footer class="site-footer"><div class="footer-top"><a class="logo footer-logo" href="/"><span class="logo-mark">OB</span><span class="logo-type">ONE BITE<small>HUMNABAD · GOOD FOOD, GOOD MOOD</small></span></a><p>Come hungry.<br><em>Leave happy.</em></p><a class="footer-direction" href="${esc(maps(s.address))}" rel="noopener">Find us on the map <span>↗</span></a></div><div class="footer-bottom"><span>© One Bite · Humnabad, Karnataka</span><span>${esc(s.hours)}</span><a href="${tel(s.phone)}">Call to check today's menu</a></div></footer>
+<script>
+(() => {
+ const targets = document.querySelectorAll('.reveal');
+ if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+   targets.forEach(el => el.classList.add('is-visible')); return;
+ }
+ const observer = new IntersectionObserver(entries => {
+   entries.forEach(entry => {
+     if (entry.isIntersecting) { entry.target.classList.add('is-visible'); observer.unobserve(entry.target); }
+   });
+ }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+ targets.forEach(el => observer.observe(el));
+})();
+</script></body></html>`;
 }
 
-const price = (p) => (p == null ? '<span class="price unknown">Price on request</span>' : `<span class="price">₹${p}</span>`);
+const price = (p) => (p == null ? '<span class="price unknown">Ask for price</span>' : `<span class="price">₹${p}</span>`);
 
 export function menuList(items) {
   if (!items.length) return '<p>The menu is being updated. Please call us.</p>';
   const groups = Map.groupBy(items, (i) => i.category);
-  return [...groups].map(([cat, list]) => `<section class="group"><h2>${esc(cat)}</h2><ul class="dishes">${list.map((i) =>
-    `<li><div><h3>${esc(i.name)}</h3>${i.description ? `<p>${esc(i.description)}</p>` : ''}</div>${price(i.price)}</li>`).join('')}</ul></section>`).join('');
+  return [...groups].map(([cat, list], index) => `<section class="menu-group reveal" style="--delay:${index * 80}ms"><div class="menu-group-head"><span class="section-index">0${index + 1}</span><h2>${esc(cat)}</h2><span class="menu-rule"></span><span class="menu-count">${list.length} ${list.length === 1 ? 'pick' : 'picks'}</span></div><div class="dish-grid">${list.map((i, n) =>
+    `<article class="dish-card"><div class="dish-image"><img src="${categoryPhoto(cat)}" alt="${esc(cat)} food inspiration" loading="lazy"><span class="dish-number">0${n + 1}</span></div><div class="dish-copy"><div class="dish-title-row"><h3>${esc(i.name)}</h3>${price(i.price)}</div>${i.description ? `<p>${esc(i.description)}</p>` : '<p>Ask our team about today’s options.</p>'}</div></article>`).join('')}</div></section>`).join('');
 }
 
 export const home = (s, items) => `
-<section class="hero"><p class="eyebrow">Humnabad, Karnataka</p><h1>Good food,<br>one bite at a time.</h1>
-<p>Pizza, burgers, momos and more at Gada Complex, opposite the IB.</p>
-<p class="actions"><a class="btn" href="/book">Request a table</a><a class="btn ghost" href="/menu">See the menu</a></p></section>
-<section class="cards">
-<article><h2>Open daily</h2><p>${esc(s.hours)}</p></article>
-<article><h2>Find us</h2><p>${esc(s.address)}</p><a href="${esc(maps(s.address))}" rel="noopener">Get directions</a></article>
-<article><h2>Call</h2><p><a href="${tel(s.phone)}">${esc(s.phone)}</a></p><p>Delivery and takeaway listed. Call to check.</p></article></section>
-<h2 class="title">On the menu</h2><ul class="chips">${items.map((i) => `<li>${esc(i.name)}</li>`).join('')}</ul>`;
+<section class="hero">
+  <div class="hero-image" role="img" aria-label="Warm, welcoming restaurant dining atmosphere"></div><div class="hero-shade"></div>
+  <div class="hero-content"><p class="eyebrow"><span class="eyebrow-dot"></span> A little flavour, a lot of love · Humnabad</p><h1>Big cravings.<br><em>One Bite</em> at a time.</h1><p class="hero-description">Pizza nights, burger cravings, momos with friends. Your next comfort-food stop is right here.</p><div class="hero-actions"><a class="button button-primary" href="/menu">Explore the menu <span>↗</span></a><a class="button button-outline" href="/visit">Come find us</a></div><div class="hero-meta"><span><b>01</b> GOOD FOOD</span><i></i><span><b>02</b> GOOD MOOD</span><i></i><span><b>03</b> YOUR PEOPLE</span></div></div>
+  <div class="hero-side-note">MADE FOR THE MOMENT <span>✳</span></div><div class="hero-scroll">SCROLL TO DISCOVER <span>↓</span></div>
+</section>
+<section class="intro-band reveal"><div class="intro-kicker">THE ONE BITE FEELING</div><p>For the <em>“let’s eat something good”</em><br>kind of days.</p><span class="intro-star">✳</span></section>
+<section class="experience section-pad"><div class="section-heading reveal"><div><p class="eyebrow dark-eyebrow">CRAVING SOMETHING?</p><h2>Good things<br><em>on the table.</em></h2></div><a class="text-link" href="/menu">View menu <span>↗</span></a></div>
+<div class="feature-grid">
+<a class="feature-card feature-large reveal" href="/menu"><img src="${photo.pizza}" alt="Freshly baked pizza with colourful toppings" loading="lazy"><span class="feature-overlay"></span><span class="feature-tag">THE CROWD FAVOURITE</span><span class="feature-caption"><span><small>01 / CRISP · CHEESY · COMFORTING</small><strong>Pizza nights</strong></span><b>↗</b></span></a>
+<a class="feature-card reveal" href="/menu"><img src="${photo.burger}" alt="Juicy burger stacked with fresh ingredients" loading="lazy"><span class="feature-overlay"></span><span class="feature-caption"><span><small>02 / BIG FLAVOUR</small><strong>Burger cravings</strong></span><b>↗</b></span></a>
+<a class="feature-card reveal" href="/menu"><img src="${photo.momos}" alt="Steamed dumplings served ready to share" loading="lazy"><span class="feature-overlay"></span><span class="feature-caption"><span><small>03 / LITTLE BITES</small><strong>Momo moments</strong></span><b>↗</b></span></a>
+</div><p class="image-note">Food photography is illustrative and not verified as One Bite’s own dishes.</p></section>
+<section class="menu-teaser"><div class="menu-teaser-photo reveal"><img src="${photo.fries}" alt="Golden crispy fries" loading="lazy"><span class="photo-stamp">GOOD<br>MOOD<br>FOOD ✳</span></div><div class="menu-teaser-copy reveal"><p class="eyebrow">MADE FOR YOUR CRAVINGS</p><h2>Your cravings<br>called. <em>We listened.</em></h2><p>From a quick bite to a catch-up that turns into dinner, find a little something for your kind of day.</p><div class="menu-preview-list">${items.slice(0, 4).map((i, n) => `<div><span>0${n + 1}</span><strong>${esc(i.name)}</strong><small>${esc(i.category)}</small></div>`).join('')}</div><a class="button button-dark" href="/menu">Take a look at the menu <span>↗</span></a><p class="image-note">Menu names and availability need confirmation from the restaurant.</p></div></section>
+<section class="visit-strip reveal"><div class="visit-symbol">OB<span>✳</span></div><div><p class="eyebrow">YOUR TABLE IS WAITING</p><h2>Make a little room<br>for <em>something good.</em></h2><p>${esc(s.address)}</p></div><div class="visit-actions"><a class="button button-primary" href="/visit">Plan your visit <span>↗</span></a><a class="text-link" href="${esc(maps(s.address))}" rel="noopener">Get directions ↗</a></div></section>`;
 
-export const menu = (items) => `<h1>Menu</h1><p class="lead">A partial list. Please confirm dishes and prices with the restaurant.</p>${menuList(items)}`;
+export const menu = (items) => `<section class="page-hero menu-page-hero"><p class="eyebrow">THE GOOD STUFF</p><h1>Made for<br><em>your cravings.</em></h1><p>Take a look, find your favourite, and call us to confirm today’s options.</p><div class="page-hero-image"><img src="${photo.pizza}" alt="Pizza topped with fresh ingredients" loading="eager"></div></section><section class="menu-disclaimer"><span>✳</span><p>Menu concept preview. Photos are illustrative; actual dishes, availability and prices must be confirmed with One Bite.</p></section><div class="menu-page-content">${menuList(items)}</div>`;
 
-export const gallery = (photos) => `<h1>Gallery</h1>${photos.length
-  ? `<div class="grid">${photos.map((p) => `<figure><img src="${esc(p.url)}" alt="${esc(p.caption)}" loading="lazy"><figcaption>${esc(p.caption)}</figcaption></figure>`).join('')}</div>`
-  : `<p class="lead">Real photos are coming soon. These spaces are placeholders.</p><div class="grid">${['Food', 'Dining area', 'Storefront'].map((t) => `<div class="placeholder">${t} photo<br><small>placeholder</small></div>`).join('')}</div>`}`;
+export const gallery = (photos) => `<section class="page-hero gallery-page-hero"><p class="eyebrow">A FEAST FOR THE EYES</p><h1>Little moments.<br><em>Big appetites.</em></h1><p>A visual moodboard for the One Bite experience.</p></section><div class="gallery-note"><span>✳</span> Illustrative food and restaurant photography — not represented as actual One Bite photos.</div><div class="editorial-gallery">${photos.length
+  ? photos.map((p, i) => `<figure class="gallery-tile reveal tile-${i % 4}"><img src="${esc(p.url)}" alt="${esc(p.caption)}" loading="lazy"><figcaption>${esc(p.caption)}</figcaption></figure>`).join('')
+  : [[photo.pizza,'Pizza, made for sharing'],[photo.burger,'The burger kind of day'],[photo.momos,'Momo moments'],[photo.chicken,'Crispy comfort food'],[photo.drinks,'Take a little pause'],[photo.fries,'One more bite']].map(([src, caption], i) => `<figure class="gallery-tile reveal tile-${i % 4}"><img src="${src}" alt="${caption}" loading="lazy"><figcaption><span>0${i + 1}</span>${caption}</figcaption></figure>`).join('')}</div>`;
 
-export const visit = (s) => `<h1>Visit</h1><dl class="facts">
-<dt>Address</dt><dd>${esc(s.address)}<br><a href="${esc(maps(s.address))}" rel="noopener">Open in Google Maps</a></dd>
-<dt>Hours</dt><dd>${esc(s.hours)}</dd>
-<dt>Phone</dt><dd><a href="${tel(s.phone)}">${esc(s.phone)}</a>${s.phone_alt ? `<br><a href="${tel(s.phone_alt)}">${esc(s.phone_alt)}</a> (also listed)` : ''}</dd>
-${s.instagram ? `<dt>Instagram</dt><dd><a href="${esc(s.instagram)}" rel="noopener">@onebitehumnabad</a></dd>` : ''}</dl>`;
+export const visit = (s) => `<section class="page-hero visit-page-hero"><p class="eyebrow">COME ON OVER</p><h1>Find your way<br><em>to One Bite.</em></h1><p>Good food is even better when you know where to find it.</p></section><section class="visit-layout"><div class="visit-card reveal"><span class="visit-card-icon">⌖</span><p class="eyebrow dark-eyebrow">DROP BY</p><h2>Right here<br>in Humnabad.</h2><p>${esc(s.address)}</p><a class="button button-dark" href="${esc(maps(s.address))}" rel="noopener">Open Google Maps <span>↗</span></a></div><div class="visit-details reveal"><div class="detail-row"><span>01 / HOURS</span><div><h3>When to visit</h3><p>${esc(s.hours)}</p><small>Hours are based on public listings; please confirm before visiting.</small></div></div><div class="detail-row"><span>02 / CALL</span><div><h3>Check before you come</h3><p><a href="${tel(s.phone)}">${esc(s.phone)}</a>${s.phone_alt ? `<br><a href="${tel(s.phone_alt)}">${esc(s.phone_alt)}</a>` : ''}</p><small>Public listings show different phone numbers. Confirm the correct contact before launch.</small></div></div>${s.instagram ? `<div class="detail-row"><span>03 / SOCIAL</span><div><h3>Follow the bites</h3><p><a href="${esc(s.instagram)}" rel="noopener">@onebitehumnabad ↗</a></p><small>Instagram profile found in public listings; identity to be confirmed.</small></div></div>` : ''}</div></section>`;
 
 export const book = ({ values: v = {}, errors = [], min, max, times }) => `<h1>Request a table</h1>
 <p class="lead">This is a request. Your table is booked only after the restaurant confirms by phone.</p>
