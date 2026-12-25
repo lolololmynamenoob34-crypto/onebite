@@ -12,9 +12,9 @@ This repository now includes a static preview build so you can see the website o
 - **Build system:** install dependencies is not required; the project uses Node.js built-ins.
 - **Node version:** 22.13 or newer.
 
-In Cloudflare Pages, connect this repository and use the settings above. The build creates the home, menu, gallery, visit and table-request preview pages. All pages display an unofficial-preview notice and are marked noindex.
+In Cloudflare Pages, connect this repository and use the settings above. The build creates the home, menu, food-order, gallery, visit and table-request preview pages. All pages display an unofficial-preview notice and are marked noindex.
 
-**Important:** This is a static visual preview. The table-request page does not submit bookings, and the staff dashboard is not available on the static preview. Do not describe bookings as live or accept customer information through this preview.
+**Important:** This is a static visual preview. Food-order and table-request forms are deliberately disabled here, and the staff dashboard is not available on the static preview. Do not describe orders or bookings as live or accept customer information through this preview.
 
 ## Local checks
 
@@ -28,7 +28,7 @@ Open `dist/index.html` for a quick visual check, or serve the `dist` directory w
 
 ## Existing Node.js booking backend
 
-The original server uses Node.js `node:http` and the built-in SQLite module. To run it locally, use Node 22.13 or newer:
+The server uses Node.js `node:http` and the built-in SQLite module. It supports food-order requests at `/order`, stored in the local database, and a staff order queue at `/admin/orders` after staff sign-in. The order form requires a name, Indian mobile number, and order details; a message/special instructions field is optional. Staff can update order status. A request is not an accepted order until the restaurant confirms it. To run it locally, use Node 22.13 or newer:
 
 ```sh
 cp .env.example .env
@@ -36,9 +36,9 @@ cp .env.example .env
 npm start
 ``
 
-Then visit `http://localhost:3000`; the staff login is at `/admin`. The database is created at `data/onebite.db` from `migrations/001_init.sql`.
+Then visit `http://localhost:3000`; the staff login is at `/admin`. The database is created at `data/onebite.db` and applies `migrations/001_init.sql` plus `migrations/002_orders.sql` for persistent order requests.
 
-**Do not deploy the existing Node/SQLite server as if it were a Cloudflare Pages application.** Cloudflare Pages static hosting does not run this Node HTTP server or provide a persistent local SQLite file. To make real bookings and staff management work on Cloudflare, the backend must be adapted to Pages Functions/Workers and Cloudflare D1, with migrations and secure environment bindings. That backend migration is not included in this preview build.
+**Do not deploy the existing Node/SQLite server as if it were a Cloudflare Pages application.** Cloudflare Pages static hosting does not run this Node HTTP server or provide a persistent local SQLite file. To make real bookings, food orders, and staff management work on Cloudflare Pages, the backend must be adapted to Pages Functions/Workers and Cloudflare D1, with migrations and secure environment bindings. That platform migration is not included in this static preview build.
 
 ## Business information to confirm
 
