@@ -29,7 +29,7 @@ export function layout({ title, path = '', body, s, preview, admin = false }) {
 <meta name="description" content="One Bite Humnabad — pizza, burgers, momos and good food. Explore the menu and find us.">
 <meta name="theme-color" content="#171b14">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One+SC&family=DM+Sans:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 ${preview || admin ? '<meta name="robots" content="noindex,nofollow">' : ''}
 <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/menu.css"></head><body class="${admin ? 'admin-page' : ''}">
 <a class="skip" href="#main">Skip to content</a>
