@@ -2,10 +2,12 @@
   "name": "onebite-humnabad",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "engines": { "node": ">=22.13" },
   "scripts": {
     "start": "node --env-file-if-exists=.env server.js",
-    "check": "node --check server.js && node --check db.js && node --check views.js",
+    "build:preview": "node scripts/build-preview.js",
+    "check": "node --check server.js && node --check db.js && node --check views.js && node --check scripts/build-preview.js",
     "test": "node --test"
   }
 }
