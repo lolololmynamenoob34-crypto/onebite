@@ -108,7 +108,7 @@ export function createApp({ dbPath = 'data/onebite.db', adminPassword = '', prev
       if (p === '/book/thanks') return page(res, 'Request received', view.thanks(/^OB-[A-F0-9]{8}$/.exec(url.searchParams.get('ref'))?.[0] ?? '', settings()));
     }
 
-    const orderPage = (status, data = {}) => page(res, 'Order food', orderView.order(data), { status, path: '/order' });
+    const orderPage = (status, data = {}) => page(res, 'Order food', orderView.order({ ...data, s: settings() }), { status, path: '/order' });
     if (p === '/order' && m === 'POST') {
       const f = await form(req);
       if (f.website) return redirect(res, '/order/thanks?ref=OB-ORDER');
