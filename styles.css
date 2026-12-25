@@ -111,3 +111,39 @@ input:focus,select:focus,textarea:focus{border-color:#f04422;box-shadow:0 0 0 4p
 
 .preview-order-note{position:relative;z-index:2;padding:14px 20px;background:#ffd65a;color:#3b1d13;text-align:center;font-size:.83rem}
 .order-submit:disabled{opacity:.72;cursor:not-allowed;box-shadow:none;transform:none}
+
+/* Sourced local listing content: reviews and restaurant photos */
+.reviews-section{background:#fff7e9}
+.review-score{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:170px}
+.review-score>strong{font:400 clamp(2.8rem,5vw,4.6rem)/1 "Bowlby One SC","Playfair Display",Georgia,serif;color:#f04422;letter-spacing:-.04em}
+.review-score>strong span{font-size:.48em;color:#8a6552}
+.review-score>span{font-size:.58rem;letter-spacing:.13em;font-weight:900;color:#3b1d13}
+.review-score small{max-width:240px;text-align:right;color:#8a7060;font-size:.68rem}
+.review-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;margin-top:34px}
+.review-card{display:flex;flex-direction:column;min-height:275px;padding:clamp(20px,2.6vw,32px);background:#fffdf7;border:1px solid #f0d5ba;border-radius:28px;box-shadow:0 8px 0 #e9c9a8;transition:transform .45s cubic-bezier(.2,1.5,.4,1),box-shadow .35s}
+.review-card:hover{transform:translateY(-6px) rotate(-.3deg);box-shadow:0 13px 0 #e9c9a8}
+.review-stars{font-size:1.1rem;letter-spacing:.12em;color:#f04422}
+.review-stars-muted{color:#9b7c6b}
+.review-quote{font:600 clamp(1.1rem,1.65vw,1.45rem)/1.35 "Nunito Sans","DM Sans",sans-serif;letter-spacing:-.025em;margin:22px 0 26px;flex:1;color:#3b1d13}
+.review-by{display:flex;align-items:center;gap:10px;padding-top:16px;border-top:1px solid #f0d5ba}
+.review-avatar{display:grid;place-items:center;flex-shrink:0;width:38px;height:38px;border-radius:42% 58% 49% 51%;background:#ffd65a;color:#3b1d13;font-weight:900}
+.review-by>span:last-child{display:flex;flex-direction:column;gap:3px}
+.review-by strong{font-size:.8rem}
+.review-by small{font-size:.66rem;color:#8a7060}
+.reviews-source{max-width:850px;margin:24px auto 0;font-size:.7rem;line-height:1.7;color:#8a7060}
+.reviews-source a{color:#a83119;text-underline-offset:3px;font-weight:800}
+.listing-photos{background:#f7e5c9}
+.listing-photo-grid{display:grid;grid-template-columns:1.15fr 1fr 1fr;grid-template-rows:230px 190px;gap:15px;margin-top:30px}
+.listing-photo{position:relative;display:block;min-height:0;overflow:hidden;border-radius:28px;background:#3b1d13;color:#fff;text-decoration:none}
+.listing-photo-tall{grid-row:span 2}
+.listing-photo img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,1.4,.4,1),filter .4s}
+.listing-photo:after{content:"";position:absolute;inset:30% 0 0;background:linear-gradient(0deg,#25130fca,transparent);pointer-events:none}
+.listing-photo:hover img{transform:scale(1.07);filter:saturate(1.18)}
+.listing-photo>span{position:absolute;z-index:1;left:17px;right:12px;bottom:16px;font-size:.62rem;letter-spacing:.09em;font-weight:900}
+.listing-gallery .gallery-tile{border-radius:27px;background:#fffaf0;overflow:hidden}
+.listing-gallery .gallery-tile>a{display:block;height:100%;color:inherit;text-decoration:none}
+.listing-gallery .gallery-tile img{height:calc(100% - 54px);min-height:220px;object-fit:cover;width:100%}
+.listing-gallery .gallery-tile figcaption{min-height:54px;display:flex;align-items:center;gap:10px;padding:12px 15px;font-size:.78rem}
+.listing-gallery .gallery-tile figcaption span{color:#f04422;font-size:.65rem;font-weight:900}
+@media(max-width:760px){.review-grid{grid-template-columns:1fr}.review-card{min-height:0}.review-score{align-items:flex-start}.review-score small{text-align:left}.listing-photo-grid{grid-template-columns:1fr 1fr;grid-template-rows:220px 170px}.listing-photo-tall{grid-row:span 2}.listing-gallery .gallery-tile img{min-height:190px}.section-heading{align-items:flex-start}}
+@media(max-width:480px){.listing-photo-grid{grid-template-columns:1fr;grid-template-rows:240px 200px 200px}.listing-photo-tall{grid-row:auto}.listing-gallery .gallery-tile{border-radius:18px}.review-card{border-radius:21px}}
