@@ -185,6 +185,12 @@ export function createApp({ dbPath = 'data/onebite.db', adminPassword = '', prev
         db.prepare('DELETE FROM sessions WHERE token_hash=?').run(s.token_hash);
         return redirect(res, '/admin/login', { 'Set-Cookie': cookie('', 0) });
       }
+      const orderMatch = /^\\/admin\\/orders\\/(\\d+)$/.exec(p);
+      if (orderMatch) {
+        if (!['pending','accepted','preparing','ready','completed','declined'].includes(f.status)) return send(res, 400, 'Bad order status', 'text/plain');
+        db.prepare('UPDATE orders SET status=? WHERE id=?').run(f.status, +orderMatch[1]);
+        return redirect(res, '/admin/orders');
+      }
       const booking = /^\/admin\/bookings\/(\d+)$/.exec(p);
       if (booking) {
         if (!['confirmed', 'declined', 'cancelled'].includes(f.status)) return send(res, 400, 'Bad status', 'text/plain');
