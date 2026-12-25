@@ -33,7 +33,7 @@ export function layout({ title, path = '', body, s, preview, admin = false }) {
 ${preview || admin ? '<meta name="robots" content="noindex,nofollow">' : ''}
 <link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/menu.css"></head><body class="${admin ? 'admin-page' : ''}">
 <a class="skip" href="#main">Skip to content</a>
-${preview ? '<p class="preview"><span></span> Unofficial concept preview · details awaiting restaurant confirmation</p>' : ''}
+
 <header class="site-header"><a class="logo" href="/" aria-label="One Bite home"><span class="logo-mark">OB</span><span class="logo-type">ONE BITE<small>HUMNABAD · GOOD FOOD, GOOD MOOD</small></span></a><nav aria-label="Main">${nav}<a class="nav-cta" href="/order"><span>Order now</span><b aria-hidden="true">↗</b></a></nav></header>
 ${s.notice ? `<p class="notice">${esc(s.notice)}</p>` : ''}
 <main id="main">${body}</main>
