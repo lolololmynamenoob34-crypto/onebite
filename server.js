@@ -50,7 +50,7 @@ export function createApp({ dbPath = 'data/onebite.db', adminPassword = '', prev
   const photos = () => db.prepare('SELECT * FROM gallery ORDER BY id').all();
 
   const headers = {
-    'Content-Security-Policy': "default-src 'none'; style-src 'self'; img-src 'self' https:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
+    'Content-Security-Policy': "default-src 'none'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; script-src 'unsafe-inline'; img-src 'self' https:; form-action 'self'; base-uri 'none'; frame-ancestors 'none'",
     'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'same-origin',
   };
   const send = (res, status, body, type = 'text/html; charset=utf-8', extra = {}) => {
@@ -95,7 +95,8 @@ export function createApp({ dbPath = 'data/onebite.db', adminPassword = '', prev
       if (p === '/gallery') return page(res, 'Gallery', view.gallery(photos()), { path: p });
       if (p === '/visit') return page(res, 'Visit', view.visit(settings()), { path: p });
       if (p === '/healthz') return send(res, 200, 'ok', 'text/plain');
-      if (p === '/styles.css') return send(res, 200, await readFile(join(import.meta.dirname, 'public/styles.css')), 'text/css; charset=utf-8');
+      if (p === '/styles.css') return send(res, 200, await readFile(join(import.meta.dirname, 'styles.css')), 'text/css; charset=utf-8');
+      if (p === '/menu.css') return send(res, 200, await readFile(join(import.meta.dirname, 'menu.css')), 'text/css; charset=utf-8');
       const photo = /^\/photos\/([\w-]+\.(jpg|jpeg|png|webp))$/.exec(p);
       if (photo) {
         const data = await readFile(join(import.meta.dirname, 'public/photos', photo[1])).catch(() => null);
