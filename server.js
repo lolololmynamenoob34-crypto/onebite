@@ -23,7 +23,7 @@ export function validateBooking(f) {
   const errors = [];
   if (v.name.length < 2 || v.name.length > 60) errors.push('Enter your name (2 to 60 characters).');
   const digits = v.phone.replace(/[\s()-]/g, '').replace(/^(\+91|91(?=\d{10}$)|0)/, '');
-  if (!/^[6-9]\d{9}$/.test(digits)) errors.push('Enter a valid 10-digit Indian mobile number.');
+      if (!/^[6-9]\d{9}$/.test(digits)) errors.push('Enter a valid 10-digit Indian mobile number.');
   const today = nowIndia(), last = nowIndia(30).date;
   const real = /^\d{4}-\d{2}-\d{2}$/.test(v.date) && !Number.isNaN(Date.parse(v.date)) && new Date(v.date).toISOString().startsWith(v.date);
   if (!real || v.date < today.date || v.date > last) errors.push('Choose a date within the next 30 days.');
@@ -115,8 +115,8 @@ export function createApp({ dbPath = 'data/onebite.db', adminPassword = '', prev
       const values = { name: clean(f.name), phone: clean(f.phone), order: String(f.order ?? '').trim(), notes: String(f.notes ?? '').trim() };
       const errors = [];
       if (values.name.length < 2 || values.name.length > 60) errors.push('Enter your name (2 to 60 characters).');
-      const digits = values.phone.replace(/[\\s()-]/g, '').replace(/^(\\+91|91(?=\\d{10}$)|0)/, '');
-      if (!/^[6-9]\\d{9}$/.test(digits)) errors.push('Enter a valid 10-digit Indian mobile number.');
+      const digits = values.phone.replace(/[\s()-]/g, '').replace(/^(\+91|91(?=\d{10}$)|0)/, '');
+      if (!/^[6-9]\d{9}$/.test(digits)) errors.push('Enter a valid 10-digit Indian mobile number.');
       if (values.order.length < 2 || values.order.length > 1200) errors.push('Please describe the items and quantities you want (up to 1,200 characters).');
       if (values.notes.length > 500) errors.push('Keep your message under 500 characters.');
       if (limited(`order:${ip}`, 8, 3600e3)) errors.push('Too many requests. Please try again later or call the restaurant.');
