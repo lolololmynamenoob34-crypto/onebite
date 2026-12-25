@@ -93,7 +93,7 @@ export function createApp({ dbPath = 'data/onebite.db', adminPassword = '', prev
     if (m === 'GET') {
       if (p === '/') return page(res, 'Home', view.home(settings(), items()), { path: p });
       if (p === '/menu') return page(res, 'Menu', view.menu(items()), { path: p });
-      if (p === '/gallery') return page(res, 'Gallery', view.gallery(photos()), { path: p });
+      if (p === '/gallery') return page(res, 'Gallery', view.gallery(photos(), settings()), { path: p });
       if (p === '/visit') return page(res, 'Visit', view.visit(settings()), { path: p });
       if (p === '/order') return page(res, 'Order food', orderView.order(), { path: p });
       if (p === '/order/thanks') return page(res, 'Order request received', orderView.orderThanks(/^OB-O[A-F0-9]{8}$/.exec(url.searchParams.get('ref'))?.[0] ?? 'OB-ORDER', settings()), { path: '/order' });
@@ -205,7 +205,7 @@ export function createApp({ dbPath = 'data/onebite.db', adminPassword = '', prev
         if (clean(f.instagram) && !/^https:\/\//.test(clean(f.instagram))) return contentPage(res, s, 'Instagram URL must start with https://');
         if (!clean(f.address) || !clean(f.phone) || !clean(f.hours)) return contentPage(res, s, 'Address, phone and hours are required.');
         const update = db.prepare('UPDATE settings SET value=? WHERE key=?');
-        for (const k of ['address', 'phone', 'phone_alt', 'hours', 'instagram', 'notice']) update.run(clean(f[k]).slice(0, 200), k);
+        for (const k of ['address', 'phone', 'phone_alt', 'hours', 'instagram', 'notice', 'image_home_hero', 'image_home_pizza', 'image_home_burger', 'image_home_momos', 'image_home_fries', 'image_gallery_food', 'image_gallery_dish', 'image_gallery_interior']) { const value = clean(f[k]).slice(0, 500); if (k.startsWith('image_') && value && value !== 'NONE' && !/^(https:\/\/\S+|\/photos\/[\w-]+\.(jpg|jpeg|png|webp))$/.test(value)) return contentPage(res, s, 'Image URLs must be HTTPS or a local /photos/ image path; use NONE to hide a frame.'); update.run(value, k); }
         return redirect(res, '/admin/content');
       }
       if (p === '/admin/menu') {
