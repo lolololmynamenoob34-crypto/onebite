@@ -75,7 +75,7 @@ export function menuList(items) {
   if (!items.length) return '<div class="menu-empty"><span>✳</span><h2>Something good is cooking.</h2><p>Our menu is being updated. Call the restaurant to ask what is available today.</p></div>';
   const groups = Map.groupBy(items, (i) => i.category);
   return [...groups].map(([cat, list], index) => `<section class="menu-group reveal" data-menu-group="${esc(cat)}" style="--delay:${index * 70}ms"><div class="menu-group-head"><span class="section-index">0${index + 1}</span><h2>${esc(cat)}</h2><span class="menu-rule"></span><span class="menu-count">${list.length.toString().padStart(2,'0')} ${list.length === 1 ? 'item' : 'items'}</span></div><div class="dish-grid">${list.map((i, n) => {
-    const image = i.image_url || categoryPhoto(cat);
+    const image = i.image_url === 'NONE' ? 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=' : (i.image_url || categoryPhoto(cat));
     const desc = i.description || 'Ask our team about today’s selection.';
     return `<article class="dish-card reveal" data-menu-card data-category="${esc(cat)}" style="--delay:${n * 65}ms"><div class="dish-image"><img src="${image}" alt="${esc(cat)} food inspiration" loading="lazy"><span class="dish-number">0${n + 1}</span><span class="dish-photo-label">ONE BITE / ${esc(cat).toUpperCase()}</span></div><div class="dish-copy"><div class="dish-title-row"><h3>${esc(i.name)}</h3>${price(i.price)}</div><p>${esc(desc)}</p><div class="dish-card-foot"><span>MADE FOR THE CRAVING</span><a href="/order" aria-label="Order ${esc(i.name)}">ORDER <b>↗</b></a></div></div></article>`;
   }).join('')}</div></section>`).join('');
@@ -171,7 +171,7 @@ const itemForm = (i, csrf) => `<form method="post" action="/admin/menu" class="f
 <label>Category<input name="category" required maxlength="40" value="${esc(i.category)}"></label>
 <label>Name<input name="name" required maxlength="80" value="${esc(i.name)}"></label>
 <label>Price ₹ (blank if unknown)<input name="price" type="number" min="0" max="100000" value="${i.price ?? ''}"></label>
-<label>Description<input name="description" maxlength="200" value="${esc(i.description)}"></label><label class="wide">Dish image URL<input name="image_url" maxlength="500" value="${esc(i.image_url || '')}" placeholder="https:// or /photos/name.jpg"></label>
+<label>Description<input name="description" maxlength="200" value="${esc(i.description)}"></label><label class="wide">Dish image URL<input name="image_url" maxlength="500" value="${esc(i.image_url || '')}" placeholder="https:// or /photos/name.jpg; NONE hides image"></label>
 <label class="check"><input type="checkbox" name="available"${i.available === 0 ? '' : ' checked'}> Show on site</label>
 <p class="actions"><button class="btn small">${i.id ? 'Save' : 'Add dish'}</button>${i.id ? '<button class="btn small ghost" name="delete" value="1" formnovalidate>Delete</button>' : ''}</p></form>`;
 
