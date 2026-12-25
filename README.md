@@ -1,6 +1,6 @@
 # One Bite Humnabad
 
-Website concept and booking-request backend for One Bite Humnabad.
+Website concept and booking-request backend for One Bite Humnabad. The home page includes sourced public-listing review excerpts and listing photos; the menu page embeds user-uploaded menu images with source links and an outdated-menu warning.
 
 ## Preview on Cloudflare Pages (static)
 
@@ -14,7 +14,7 @@ This repository now includes a static preview build so you can see the website o
 
 In Cloudflare Pages, connect this repository and use the settings above. The build creates the home, menu, food-order, gallery, visit and table-request preview pages. All pages display an unofficial-preview notice and are marked noindex.
 
-**Important:** This is a static visual preview. Food-order and table-request forms are deliberately disabled here, and the staff dashboard is not available on the static preview. Do not describe orders or bookings as live or accept customer information through this preview.
+**Important:** This is a static visual preview. Food-order and table-request forms are deliberately disabled here, and the staff dashboard is not available on the static preview. Do not describe orders or bookings as live or accept customer information through this preview. Third-party photos and customer review excerpts need appropriate rights/attribution and owner approval before commercial launch; the menu images are user-uploaded and may be outdated.
 
 ## Local checks
 
