@@ -47,14 +47,14 @@ ${s.notice ? `<p class="notice">${esc(s.notice)}</p>` : ''}
  const hero = document.querySelector('[data-hero-carousel]');
  if (hero) {
    let slides = [];
-   try { slides = JSON.parse(hero.dataset.heroSlides || '[]').filter(src => typeof src === 'string' && /^(https:\\/\\/\\/|\\/photos\\/)[^\\s]+/.test(src)); } catch {}
+   try { slides = JSON.parse(hero.dataset.heroSlides || '[]').filter(src => typeof src === 'string' && (src.startsWith('https://') || src.startsWith('/photos/'))); } catch {}
    if (slides.length > 1 && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
      let index = 0;
      window.setInterval(() => {
        hero.classList.add('hero-image-changing');
        window.setTimeout(() => {
          index = (index + 1) % slides.length;
-         hero.style.backgroundImage = 'url("' + slides[index].replace(/["\\\\]/g, '') + '")';
+         hero.style.backgroundImage = 'url("' + slides[index] + '")';
          hero.classList.remove('hero-image-changing');
        }, 280);
      }, 5000);
