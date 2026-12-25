@@ -31,7 +31,7 @@ export function layout({ title, path = '', body, s, preview, admin = false }) {
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
 ${preview || admin ? '<meta name="robots" content="noindex,nofollow">' : ''}
-<link rel="stylesheet" href="/styles.css"></head><body class="${admin ? 'admin-page' : ''}">
+<link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/menu.css"></head><body class="${admin ? 'admin-page' : ''}">
 <a class="skip" href="#main">Skip to content</a>
 ${preview ? '<p class="preview"><span></span> Unofficial concept preview · details awaiting restaurant confirmation</p>' : ''}
 <header class="site-header"><a class="logo" href="/" aria-label="One Bite home"><span class="logo-mark">OB</span><span class="logo-type">ONE BITE<small>HUMNABAD · GOOD FOOD, GOOD MOOD</small></span></a><nav aria-label="Main">${nav}<a class="nav-cta" href="/book"><span>Plan a visit</span><b aria-hidden="true">↗</b></a></nav></header>
@@ -40,6 +40,20 @@ ${s.notice ? `<p class="notice">${esc(s.notice)}</p>` : ''}
 <footer class="site-footer"><div class="footer-top"><a class="logo footer-logo" href="/"><span class="logo-mark">OB</span><span class="logo-type">ONE BITE<small>HUMNABAD · GOOD FOOD, GOOD MOOD</small></span></a><p>Come hungry.<br><em>Leave happy.</em></p><a class="footer-direction" href="${esc(maps(s.address))}" rel="noopener">Find us on the map <span>↗</span></a></div><div class="footer-bottom"><span>© One Bite · Humnabad, Karnataka</span><span>${esc(s.hours)}</span><a href="${tel(s.phone)}">Call to check today's menu</a></div></footer>
 <script>
 (() => {
+
+ const filters = document.querySelectorAll('[data-menu-filter]');
+ if (filters.length) {
+   const groups = [...document.querySelectorAll('[data-menu-group]')];
+   const count = document.querySelector('[data-menu-count]');
+   filters.forEach(button => button.addEventListener('click', () => {
+     const chosen = button.dataset.menuFilter;
+     filters.forEach(item => { const active = item === button; item.classList.toggle('is-active', active); item.setAttribute('aria-pressed', String(active)); });
+     let visible = 0;
+     groups.forEach(group => { const show = chosen === 'All' || group.dataset.menuGroup === chosen; group.hidden = !show; if (show) visible += group.querySelectorAll('[data-menu-card]').length; });
+     if (count) count.textContent = String(visible).padStart(2, '0') + ' PICKS TO EXPLORE';
+   }));
+ }
+
  const targets = document.querySelectorAll('.reveal');
  if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
    targets.forEach(el => el.classList.add('is-visible')); return;
@@ -57,10 +71,13 @@ ${s.notice ? `<p class="notice">${esc(s.notice)}</p>` : ''}
 const price = (p) => (p == null ? '<span class="price unknown">Ask for price</span>' : `<span class="price">₹${p}</span>`);
 
 export function menuList(items) {
-  if (!items.length) return '<p>The menu is being updated. Please call us.</p>';
+  if (!items.length) return '<div class="menu-empty"><span>✳</span><h2>Something good is cooking.</h2><p>Our menu is being updated. Call the restaurant to ask what is available today.</p></div>';
   const groups = Map.groupBy(items, (i) => i.category);
-  return [...groups].map(([cat, list], index) => `<section class="menu-group reveal" style="--delay:${index * 80}ms"><div class="menu-group-head"><span class="section-index">0${index + 1}</span><h2>${esc(cat)}</h2><span class="menu-rule"></span><span class="menu-count">${list.length} ${list.length === 1 ? 'pick' : 'picks'}</span></div><div class="dish-grid">${list.map((i, n) =>
-    `<article class="dish-card"><div class="dish-image"><img src="${categoryPhoto(cat)}" alt="${esc(cat)} food inspiration" loading="lazy"><span class="dish-number">0${n + 1}</span></div><div class="dish-copy"><div class="dish-title-row"><h3>${esc(i.name)}</h3>${price(i.price)}</div>${i.description ? `<p>${esc(i.description)}</p>` : '<p>Ask our team about today’s options.</p>'}</div></article>`).join('')}</div></section>`).join('');
+  return [...groups].map(([cat, list], index) => `<section class="menu-group reveal" data-menu-group="${esc(cat)}" style="--delay:${index * 70}ms"><div class="menu-group-head"><span class="section-index">0${index + 1}</span><h2>${esc(cat)}</h2><span class="menu-rule"></span><span class="menu-count">${list.length.toString().padStart(2,'0')} ${list.length === 1 ? 'item' : 'items'}</span></div><div class="dish-grid">${list.map((i, n) => {
+    const image = categoryPhoto(cat);
+    const desc = i.description || 'Ask our team about today’s selection.';
+    return `<article class="dish-card reveal" data-menu-card data-category="${esc(cat)}" style="--delay:${n * 65}ms"><div class="dish-image"><img src="${image}" alt="${esc(cat)} food inspiration" loading="lazy"><span class="dish-number">0${n + 1}</span><span class="dish-photo-label">ONE BITE / ${esc(cat).toUpperCase()}</span></div><div class="dish-copy"><div class="dish-title-row"><h3>${esc(i.name)}</h3>${price(i.price)}</div><p>${esc(desc)}</p><div class="dish-card-foot"><span>MADE FOR THE CRAVING</span><a href="/visit" aria-label="Ask about ${esc(i.name)}">ASK US <b>↗</b></a></div></div></article>`;
+  }).join('')}</div></section>').join('');
 }
 
 export const home = (s, items) => `
@@ -79,7 +96,22 @@ export const home = (s, items) => `
 <section class="menu-teaser"><div class="menu-teaser-photo reveal"><img src="${photo.fries}" alt="Golden crispy fries" loading="lazy"><span class="photo-stamp">GOOD<br>MOOD<br>FOOD ✳</span></div><div class="menu-teaser-copy reveal"><p class="eyebrow">MADE FOR YOUR CRAVINGS</p><h2>Your cravings<br>called. <em>We listened.</em></h2><p>From a quick bite to a catch-up that turns into dinner, find a little something for your kind of day.</p><div class="menu-preview-list">${items.slice(0, 4).map((i, n) => `<div><span>0${n + 1}</span><strong>${esc(i.name)}</strong><small>${esc(i.category)}</small></div>`).join('')}</div><a class="button button-dark" href="/menu">Take a look at the menu <span>↗</span></a><p class="image-note">Menu names and availability need confirmation from the restaurant.</p></div></section>
 <section class="visit-strip reveal"><div class="visit-symbol">OB<span>✳</span></div><div><p class="eyebrow">YOUR TABLE IS WAITING</p><h2>Make a little room<br>for <em>something good.</em></h2><p>${esc(s.address)}</p></div><div class="visit-actions"><a class="button button-primary" href="/visit">Plan your visit <span>↗</span></a><a class="text-link" href="${esc(maps(s.address))}" rel="noopener">Get directions ↗</a></div></section>`;
 
-export const menu = (items) => `<section class="page-hero menu-page-hero"><p class="eyebrow">THE GOOD STUFF</p><h1>Made for<br><em>your cravings.</em></h1><p>Take a look, find your favourite, and call us to confirm today’s options.</p><div class="page-hero-image"><img src="${photo.pizza}" alt="Pizza topped with fresh ingredients" loading="eager"></div></section><section class="menu-disclaimer"><span>✳</span><p>Menu concept preview. Photos are illustrative; actual dishes, availability and prices must be confirmed with One Bite.</p></section><div class="menu-page-content">${menuList(items)}</div>`;
+export const menu = (items) => {
+  const categories = ['All', ...new Set(items.map((i) => i.category))];
+  return `<section class="menu-masthead">
+    <div class="menu-masthead-copy"><p class="eyebrow"><span class="eyebrow-dot"></span> THE ONE BITE MENU / HUMNABAD</p><h1>Come for<br>one bite.<br><em>Stay for more.</em></h1><p class="menu-masthead-intro">Big flavours, comfort-food favourites, and little things worth sharing. Find your craving below.</p><div class="menu-masthead-meta"><span>FRESH CRAVINGS</span><i></i><span>GOOD COMPANY</span><i></i><span>ZERO FUSS</span></div></div>
+    <div class="menu-masthead-visual"><img src="${photo.pizza}" alt="Pizza with fresh toppings, shown as illustrative menu photography"><div class="menu-image-sticker"><span>GOOD</span><strong>MOOD</strong><span>FOOD ✳</span></div><span class="menu-vertical-note">A LITTLE SOMETHING FOR EVERYONE</span></div>
+    <span class="menu-big-number" aria-hidden="true">01</span>
+  </section>
+  <section class="menu-intro-bar"><span class="menu-intro-mark">OB.</span><p>Pick your mood.<br><em>We’ll handle the cravings.</em></p><span class="menu-intro-note">SCROLL FOR THE GOOD STUFF ↓</span></section>
+  <section class="menu-workspace"><div class="menu-toolbar"><div><p class="eyebrow dark-eyebrow">BROWSE THE MENU</p><h2>What sounds <em>good?</em></h2></div><p class="menu-toolbar-note">Menu and prices can change. Call to confirm today’s availability.</p></div>
+    <div class="menu-filters" role="group" aria-label="Filter menu by category">${categories.map((cat, i) => `<button type="button" class="menu-filter${i === 0 ? ' is-active' : ''}" data-menu-filter="${esc(cat)}" aria-pressed="${i === 0 ? 'true' : 'false'}"><span>${i === 0 ? '✳' : '↗'}</span>${esc(cat)}</button>`).join('')}</div>
+    <div class="menu-results-count" aria-live="polite"><span>THE MENU</span><span data-menu-count>${items.length.toString().padStart(2,'0')} PICKS TO EXPLORE</span></div>
+    <div class="menu-page-content">${menuList(items)}</div>
+  </section>
+  <section class="menu-bottom-cta"><div class="menu-bottom-art"><img src="${photo.fries}" alt="Golden fries, illustrative food photography"><span>ONE MORE<br><em>BITE?</em></span></div><div class="menu-bottom-copy"><p class="eyebrow">CAN’T PICK A FAVOURITE?</p><h2>Let’s make<br>it <em>a good one.</em></h2><p>Ask the team what’s available today, then swing by for a bite.</p><a class="button button-primary" href="/visit">Find One Bite <span>↗</span></a></div></section>
+  <p class="menu-disclaimer"><span>✳</span> Menu photography is illustrative. Items, descriptions, prices and availability must be confirmed with the restaurant before this concept goes live.</p>`;
+};
 
 export const gallery = (photos) => `<section class="page-hero gallery-page-hero"><p class="eyebrow">A FEAST FOR THE EYES</p><h1>Little moments.<br><em>Big appetites.</em></h1><p>A visual moodboard for the One Bite experience.</p></section><div class="gallery-note"><span>✳</span> Illustrative food and restaurant photography — not represented as actual One Bite photos.</div><div class="editorial-gallery">${photos.length
   ? photos.map((p, i) => `<figure class="gallery-tile reveal tile-${i % 4}"><img src="${esc(p.url)}" alt="${esc(p.caption)}" loading="lazy"><figcaption>${esc(p.caption)}</figcaption></figure>`).join('')
