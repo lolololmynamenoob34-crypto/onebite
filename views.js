@@ -83,7 +83,7 @@ export function menuList(items) {
 
 export const home = (s, items) => `
 <section class="hero">
-  <div class="hero-image" role="img" aria-label="Warm, welcoming restaurant dining atmosphere"></div><div class="hero-shade"></div>
+  <div class="hero-image" role="img" aria-label="Restaurant atmosphere" style="background-image:url('${imageFor(s, 'image_home_hero', photo.hero)}')"></div><div class="hero-shade"></div>
   <div class="hero-content"><p class="eyebrow"><span class="eyebrow-dot"></span> A little flavour, a lot of love · Humnabad</p><h1>Big cravings.<br><em>One Bite</em> at a time.</h1><p class="hero-description">Pizza nights, burger cravings, momos with friends. Your next comfort-food stop is right here.</p><div class="hero-actions"><a class="button button-primary" href="/menu">Explore the menu <span>↗</span></a><a class="button button-outline" href="/visit">Come find us</a></div><div class="hero-meta"><span><b>01</b> GOOD FOOD</span><i></i><span><b>02</b> GOOD MOOD</span><i></i><span><b>03</b> YOUR PEOPLE</span></div></div>
   <div class="hero-side-note">MADE FOR THE MOMENT <span>✳</span></div><div class="hero-scroll">SCROLL TO DISCOVER <span>↓</span></div>
 </section>
