@@ -16,4 +16,4 @@ jobs:
       - run: npm test
       - run: npm run build:preview
       - name: Verify static preview output
-        run: test -s dist/index.html && test -s dist/menu.html && test -s dist/gallery.html && test -s dist/visit.html && test -s dist/book.html && test -s dist/styles.css
+        run: test -s dist/index.html && test -s dist/menu.html && test -s dist/gallery.html && test -s dist/visit.html && test -s dist/book.html && test -s dist/order.html && test -s dist/styles.css && test -s dist/menu.css && grep -q 'Ordering is disabled in preview' dist/order.html
