@@ -12,9 +12,9 @@ This repository now includes a static preview build so you can see the website o
 - **Build system:** install dependencies is not required; the project uses Node.js built-ins.
 - **Node version:** 22.13 or newer.
 
-In Cloudflare Pages, connect this repository and use the settings above. The build creates the home, menu, food-order, gallery, visit and table-request preview pages. All pages display an unofficial-preview notice and are marked noindex.
+In Cloudflare Pages, connect this repository and use the settings above. The build creates the home, menu, food-order, gallery, visit and table-request preview pages. The public-page preview banner has been removed from the site template. However, this static build still cannot receive order submissions or table requests.
 
-**Important:** This is a static visual preview. Food-order and table-request forms are deliberately disabled here, and the staff dashboard is not available on the static preview. Do not describe orders or bookings as live or accept customer information through this preview. Third-party photos and customer review excerpts need appropriate rights/attribution and owner approval before commercial launch; the menu images are user-uploaded and may be outdated.
+**Important:** This static build is not a production ordering system: food-order submission is disabled, table requests are not connected, and `/admin` is unavailable on static hosting. Do not send customers to this static build for live ordering. Do not describe orders or bookings as live or accept customer information through this preview. Third-party photos and customer review excerpts need appropriate rights/attribution and owner approval before commercial launch; the menu images are user-uploaded and may be outdated.
 
 ## Local checks
 
@@ -28,7 +28,7 @@ Open `dist/index.html` for a quick visual check, or serve the `dist` directory w
 
 ## Existing Node.js booking backend
 
-The server uses Node.js `node:http` and the built-in SQLite module. It supports food-order requests at `/order`, stored in the local database, and a staff order queue at `/admin/orders` after staff sign-in. The order form requires a name, Indian mobile number, and order details; a message/special instructions field is optional. Staff can update order status. A request is not an accepted order until the restaurant confirms it. To run it locally, use Node 22.13 or newer:
+The Node.js server uses `node:http` and the built-in SQLite module. It accepts food-order requests at `/order`, stores them in the database, and shows the staff queue at `/admin/orders` after sign-in. The order form requires a name, Indian mobile number, and order details; a message/special instructions field is optional. Staff can update order status. A request is not an accepted order until the restaurant confirms it. To run it locally, use Node 22.13 or newer:
 
 ```sh
 cp .env.example .env
