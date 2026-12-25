@@ -1,0 +1,19 @@
+name: Verify One Bite
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm run check
+      - run: npm test
+      - run: npm run build:preview
+      - name: Verify static preview output
+        run: test -s dist/index.html && test -s dist/menu.html && test -s dist/gallery.html && test -s dist/visit.html && test -s dist/book.html && test -s dist/styles.css
