@@ -4,6 +4,7 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { openDb } from './db.js';
 import * as view from './views.js';
+import * as orderView from './order-views.js';
 
 const TIMES = [];
 for (let m = 11 * 60; m <= 21 * 60 + 30; m += 30) TIMES.push(`${String((m / 60) | 0).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
@@ -94,6 +95,8 @@ export function createApp({ dbPath = 'data/onebite.db', adminPassword = '', prev
       if (p === '/menu') return page(res, 'Menu', view.menu(items()), { path: p });
       if (p === '/gallery') return page(res, 'Gallery', view.gallery(photos()), { path: p });
       if (p === '/visit') return page(res, 'Visit', view.visit(settings()), { path: p });
+      if (p === '/order') return page(res, 'Order food', orderView.order(), { path: p });
+      if (p === '/order/thanks') return page(res, 'Order request received', orderView.orderThanks(/^OB-O[A-F0-9]{8}$/.exec(url.searchParams.get('ref'))?.[0] ?? 'OB-ORDER', settings()), { path: '/order' });
       if (p === '/healthz') return send(res, 200, 'ok', 'text/plain');
       if (p === '/styles.css') return send(res, 200, await readFile(join(import.meta.dirname, 'styles.css')), 'text/css; charset=utf-8');
       if (p === '/menu.css') return send(res, 200, await readFile(join(import.meta.dirname, 'menu.css')), 'text/css; charset=utf-8');
@@ -103,6 +106,24 @@ export function createApp({ dbPath = 'data/onebite.db', adminPassword = '', prev
         if (data) return send(res, 200, data, `image/${photo[2] === 'jpg' ? 'jpeg' : photo[2]}`);
       }
       if (p === '/book/thanks') return page(res, 'Request received', view.thanks(/^OB-[A-F0-9]{8}$/.exec(url.searchParams.get('ref'))?.[0] ?? '', settings()));
+    }
+
+    const orderPage = (status, data = {}) => page(res, 'Order food', orderView.order(data), { status, path: '/order' });
+    if (p === '/order' && m === 'POST') {
+      const f = await form(req);
+      if (f.website) return redirect(res, '/order/thanks?ref=OB-ORDER');
+      const values = { name: clean(f.name), phone: clean(f.phone), order: String(f.order ?? '').trim(), notes: String(f.notes ?? '').trim() };
+      const errors = [];
+      if (values.name.length < 2 || values.name.length > 60) errors.push('Enter your name (2 to 60 characters).');
+      const digits = values.phone.replace(/[\\s()-]/g, '').replace(/^(\\+91|91(?=\\d{10}$)|0)/, '');
+      if (!/^[6-9]\\d{9}$/.test(digits)) errors.push('Enter a valid 10-digit Indian mobile number.');
+      if (values.order.length < 2 || values.order.length > 1200) errors.push('Please describe the items and quantities you want (up to 1,200 characters).');
+      if (values.notes.length > 500) errors.push('Keep your message under 500 characters.');
+      if (limited(`order:${ip}`, 8, 3600e3)) errors.push('Too many requests. Please try again later or call the restaurant.');
+      if (errors.length) return orderPage(400, { values, errors });
+      const ref = 'OB-O' + randomBytes(4).toString('hex').toUpperCase();
+      db.prepare('INSERT INTO orders (ref,name,phone,order_text,notes) VALUES (?,?,?,?,?)').run(ref, values.name, digits, values.order, values.notes);
+      return redirect(res, `/order/thanks?ref=${ref}`);
     }
 
     const bookPage = (status, data = {}) => page(res, 'Book a table', view.book({ ...data, min: nowIndia().date, max: nowIndia(30).date, times: TIMES }), { status, path: '/book' });
@@ -146,6 +167,13 @@ export function createApp({ dbPath = 'data/onebite.db', adminPassword = '', prev
         const where = { upcoming: 'WHERE date>=?', pending: "WHERE status='pending' AND date>=?", all: 'WHERE date>=?' }[show];
         const rows = db.prepare(`SELECT * FROM bookings ${where} ORDER BY date,time LIMIT 500`).all(show === 'all' ? '' : nowIndia().date);
         return page(res, 'Bookings', view.bookings(rows, s.csrf, show), { admin: true });
+      }
+      if (m === 'GET' && p === '/admin/orders') {
+        const show = ['pending','accepted','preparing','ready','completed','declined','all'].includes(url.searchParams.get('show')) ? url.searchParams.get('show') : 'pending';
+        const rows = show === 'all'
+          ? db.prepare('SELECT * FROM orders ORDER BY created_at DESC LIMIT 500').all()
+          : db.prepare('SELECT * FROM orders WHERE status=? ORDER BY created_at DESC LIMIT 500').all(show);
+        return page(res, 'Order requests', orderView.orders(rows, s.csrf, show), { admin: true });
       }
       if (m === 'GET' && p === '/admin/content') return contentPage(res, s);
       if (m !== 'POST') return page(res, 'Not found', '<h1>Page not found</h1>', { status: 404 });
